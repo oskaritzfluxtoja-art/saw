@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0b0d12" />
+<meta name="casino-api-base" content="" />
+<title>BirdCasino — Kasyno online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <button class="brand" id="brand-home" title="Strona główna">
+      <span class="brand-mark" id="brand-mark"></span>
+      <span class="brand-text">Bird<b>Casino</b></span>
+    </button>
+
+    <div class="topbar-spacer"></div>
+
+    <div class="wallet" id="wallet-chip" role="button" tabindex="0" title="Portfel">
+      <span class="wallet-icon" id="wallet-icon"></span>
+      <span class="wallet-amount" id="balance-value">0</span>
+      <span class="wallet-label">KREDYTY</span>
+    </div>
+  </header>
+
+  <div class="wins-ticker" id="wins-ticker" aria-live="off">
+    <div class="wins-ticker-track" id="wins-ticker-track">
+      <span class="wins-ticker-item wins-ticker-placeholder">Ostatnie wygrane pojawią się tutaj…</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <section class="view active" id="view-lobby">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="hero-tag">BananSMP &middot; Kasyno online</span>
+            <h1>Witaj w <em>BirdCasino</em></h1>
+          <p>Automaty i wspólna pula w jednym miejscu. Zaloguj się nickiem Minecraft, aby używać salda swojego konta bankowego.</p>
+          </div>
+          <div class="hero-panel">
+            <div class="hero-balance">
+              <span class="hb-label">Twoje saldo</span>
+              <span class="hb-value"><span id="hero-balance">0</span> <small>kredytów</small></span>
+            </div>
+            <div class="hero-stats" id="hero-stats"></div>
+          </div>
+        </div>
+        <div class="section-title"><span>Wybierz grę</span></div>
+        <div class="grid" id="lobby-grid"></div>
+        <section class="top-wins" aria-labelledby="top-wins-title">
+          <div class="recent-wins-head">
+            <div>
+              <span class="recent-wins-kicker">RANKING GRACZY</span>
+              <h2 id="top-wins-title">Top 10 największych wygranych</h2>
+              <p>Największe pojedyncze wygrane w historii kasyna.</p>
+            </div>
+            <span class="recent-wins-local"><i></i> NA ŻYWO</span>
+          </div>
+          <div class="top-wins-list" id="top-wins-list"></div>
+        </section>
+        <section class="recent-wins" aria-labelledby="recent-wins-title">
+          <div class="recent-wins-head">
+            <div>
+              <span class="recent-wins-kicker">TABLICA WYNIKÓW</span>
+              <h2 id="recent-wins-title">Ostatnie wygrane</h2>
+              <p>Ostatnie rundy rozliczone na koncie bankowym.</p>
+            </div>
+            <span class="recent-wins-local"><i></i> HISTORIA KONTA</span>
+          </div>
+          <div class="recent-wins-list" id="recent-wins-list" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-game">
+        <div class="game-shell" id="game-shell"></div>
+      </section>
+
+      <section class="view" id="view-ranking">
+        <div class="game-shell" id="ranking-shell"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="modal" id="modal-wallet" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="wallet-title">Logowanie</h3>
+      <button class="icon-btn" data-close="1" aria-label="Zamknij"><span id="modal-x"></span></button>
+    </div>
+    <p class="modal-note" id="wallet-note">
+      Zaloguj się nickiem Minecraft. Potwierdzenie logowania wymaga przelewu w grze na konto BirdCasino.
+    </p>
+    <div id="wallet-login">
+      <div class="field">
+        <label for="login-nick">Nick Minecraft</label>
+        <input class="input" id="login-nick" type="text" minlength="3" maxlength="16" autocomplete="username" placeholder="Twój nick w grze" />
+      </div>
+      <button class="btn btn-primary" id="login-start" type="button">Zaloguj przez Minecraft</button>
+    </div>
+    <div id="wallet-challenge" hidden>
+      <p class="modal-note">Wykonaj jednorazowy przelew w grze, aby potwierdzić konto. To przelew weryfikacyjny — nie zasila salda kasyna.</p>
+      <div class="wallet-cmd-box">
+        <code class="wallet-command" id="login-command"></code>
+        <button class="wallet-cmd-copy" id="login-copy" type="button" title="Kopiuj komendę">
+          <span id="login-copy-icon"></span>
+        </button>
+      </div>
+      <p class="wallet-cmd-hint">Kliknij ikonę aby skopiować, następnie wklej w grze</p>
+      <button class="btn btn-ghost wallet-cancel-btn" id="login-cancel" type="button">Anuluj logowanie</button>
+    </div>
+    <div id="wallet-account" hidden>
+      <div class="wallet-big">
+        <span id="wallet-icon-big"></span>
+        <span id="wallet-balance">0</span>
+        <small>kredytów</small>
+      </div>
+      <p class="modal-note" id="wallet-player"></p>
+      <div class="wallet-action-grid">
+        <button class="btn btn-primary wallet-action-btn" id="deposit-toggle" type="button">
+          <span class="wallet-action-icon" id="wa-deposit-icon"></span>Wpłać
+        </button>
+        <button class="btn btn-ghost wallet-action-btn" id="withdraw-toggle" type="button">
+          <span class="wallet-action-icon" id="wa-withdraw-icon"></span>Wypłać
+        </button>
+        <button class="btn btn-ghost wallet-action-btn" id="wallet-refresh" type="button">
+          <span class="wallet-action-icon" id="wa-refresh-icon"></span>Odśwież saldo
+        </button>
+        <button class="btn btn-ghost wallet-action-btn wallet-action-logout" id="wallet-logout" type="button">
+          <span class="wallet-action-icon" id="wa-logout-icon"></span>Wyloguj
+        </button>
+      </div>
+      <div id="wallet-deposit" hidden>
+        <div class="wallet-form-section">
+          <div class="field">
+            <label for="deposit-amount">Kwota wpłaty</label>
+            <input class="input" id="deposit-amount" type="number" min="1" step="1" value="5000" />
+          </div>
+          <button class="btn btn-primary wallet-form-btn" id="deposit-start" type="button">Utwórz wpłatę</button>
+          <div id="deposit-command-box" hidden>
+            <p class="modal-note" style="margin-top:14px">Wykonaj komendę w Minecraft. Saldo zaktualizuje się po potwierdzeniu przez bota.</p>
+            <div class="wallet-cmd-box">
+              <code class="wallet-command" id="deposit-command"></code>
+              <button class="wallet-cmd-copy" id="deposit-copy" type="button" title="Kopiuj komendę">
+                <span id="deposit-copy-icon"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="wallet-withdraw" hidden>
+        <div class="wallet-form-section">
+          <div class="field">
+            <label for="withdraw-amount">Kwota wypłaty</label>
+            <input class="input" id="withdraw-amount" type="number" min="1" step="1" value="5000" />
+          </div>
+          <button class="btn btn-primary wallet-form-btn" id="withdraw-start" type="button">Zleć wypłatę</button>
+        </div>
+      </div>
+      <div class="stat-grid" id="wallet-stats"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/games/slots.js"></script>
+<script src="js/games/pool.js"></script>
+</body>
+</html>
